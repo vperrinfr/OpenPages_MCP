@@ -69,14 +69,11 @@ export OPENPAGES_BEARER_TOKEN="your-jwt-token"
 
 ## Usage
 
-This server can be used with multiple AI platforms:
+This server uses the **Model Context Protocol (MCP)** standard and can be integrated with multiple AI platforms using the same native MCP protocol.
 
-### Option 1: Claude Desktop (MCP Native)
+### MCP Native Integration (Recommended)
 
-Add this server to your Claude Desktop configuration file:
-
-**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+All platforms use the same MCP configuration format:
 
 ```json
 {
@@ -94,32 +91,47 @@ Add this server to your Claude Desktop configuration file:
 }
 ```
 
-### Option 2: Watsonx Orchestrate (REST API)
+### Supported Platforms
 
-Use the REST API wrapper for Watsonx Orchestrate integration:
+#### 1. Claude Desktop
+**Configuration file location:**
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
 
-```bash
-# Start the REST wrapper
-npm run rest
+Add the MCP configuration above to this file.
 
-# The API will be available at http://localhost:3000
-# Import the OpenAPI spec or configure custom skills
+#### 2. Watsonx Orchestrate
+**MCP Native Integration:**
+
+If Watsonx Orchestrate supports MCP protocol, use the same configuration as Claude Desktop. Consult IBM Watsonx documentation for the configuration file location.
+
+**Alternative:** If MCP is not yet supported, see [MCP_NATIVE_INTEGRATION.md](MCP_NATIVE_INTEGRATION.md) for Python MCP client implementation.
+
+#### 3. Langflow
+**MCP Native Integration:**
+
+Use the Python MCP client provided in [MCP_NATIVE_INTEGRATION.md](MCP_NATIVE_INTEGRATION.md) to connect Langflow to the MCP server. This allows Langflow to use all 18 MCP tools natively.
+
+**Example:**
+```python
+from mcp_client import create_openpages_tools
+tools, client = create_openpages_tools()
+# Use tools in your Langflow components
 ```
 
-See [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) for detailed Watsonx Orchestrate setup.
+#### 4. Any MCP-Compatible Client
 
-### Option 3: Langflow (Python/HTTP)
+Any application that supports the Model Context Protocol can connect to this server using the standard MCP configuration.
 
-Integrate with Langflow using:
-- Custom Python components
-- HTTP Request components
-- Direct API calls
+### Alternative: REST API Wrapper
 
-See [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) for Langflow integration examples.
+For platforms that don't support MCP yet, a REST API wrapper is available:
 
-### Option 4: Generic MCP Client
+```bash
+npm run rest  # Starts REST API on port 3000
+```
 
-Any MCP-compatible client can use this server with the standard MCP configuration.
+See [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) for REST API details.
 
 ## Available Tools
 
@@ -368,9 +380,10 @@ For issues related to:
 
 ## Additional Documentation
 
-- **[INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)** - Detailed integration instructions for Watsonx Orchestrate and Langflow
+- **[MCP_NATIVE_INTEGRATION.md](MCP_NATIVE_INTEGRATION.md)** - **MCP native integration for Watsonx Orchestrate and Langflow**
 - **[QUICKSTART.md](QUICKSTART.md)** - 5-minute quick start guide
 - **[USAGE_GUIDE.md](USAGE_GUIDE.md)** - Comprehensive usage examples and best practices
+- **[INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)** - Alternative REST API integration (if MCP not supported)
 - **[CHANGELOG.md](CHANGELOG.md)** - Version history and roadmap
 
 ## References
