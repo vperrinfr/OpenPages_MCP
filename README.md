@@ -2,6 +2,53 @@
 
 A Model Context Protocol (MCP) server that provides access to IBM OpenPages REST API V2 (version 9.1). This server enables AI assistants to interact with IBM OpenPages GRC (Governance, Risk, and Compliance) platform.
 
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     AI Platforms (MCP Clients)                  │
+├─────────────────┬─────────────────┬─────────────────────────────┤
+│  Claude Desktop │ Watsonx         │ Langflow                    │
+│                 │ Orchestrate     │ (Python MCP Client)         │
+└────────┬────────┴────────┬────────┴────────┬────────────────────┘
+         │                 │                 │
+         │    MCP Protocol (stdio/JSON-RPC)  │
+         │                 │                 │
+         └─────────────────┼─────────────────┘
+                           │
+                           ▼
+         ┌─────────────────────────────────┐
+         │   IBM OpenPages MCP Server      │
+         │   (Node.js/TypeScript)          │
+         │                                 │
+         │  • 18 MCP Tools                 │
+         │  • Authentication Handler       │
+         │  • Error Management             │
+         │  • Request/Response Mapping     │
+         └────────────┬────────────────────┘
+                      │
+                      │ HTTPS/REST API
+                      │
+                      ▼
+         ┌─────────────────────────────────┐
+         │   IBM OpenPages Platform        │
+         │   REST API V2 (v9.1)            │
+         │                                 │
+         │  • GRC Objects (CRUD)           │
+         │  • Query & Search               │
+         │  • Workflows                    │
+         │  • Configuration                │
+         │  • Associations                 │
+         └─────────────────────────────────┘
+```
+
+### Key Components
+
+- **MCP Server**: Implements Model Context Protocol, exposing 18 tools for OpenPages operations
+- **AI Platforms**: Connect via native MCP protocol (stdio communication)
+- **OpenPages API**: Backend GRC platform accessed via REST API V2
+- **Authentication**: Supports Basic Auth, Bearer Token, and API Key methods
+
 ## Features
 
 This MCP server exposes the following IBM OpenPages capabilities:
